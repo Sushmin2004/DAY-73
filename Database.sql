@@ -1,52 +1,37 @@
-🚀 Day 73 – SQL Subqueries, GROUP BY & ROLLUP! 🗄️
+CREATE TABLE Sales (
+    product_id INT,
+    product_name VARCHAR(50),
+    category VARCHAR(50),
+    region VARCHAR(50),
+    sale_date DATE,
+    sale_amount DECIMAL(10, 2)
+);
 
-Today, I learned about Subqueries, GROUP BY, and ROLLUP in SQL. These are powerful tools for advanced data analysis and reporting.
+INSERT INTO Sales (product_id, product_name, category, region, sale_date, sale_amount) VALUES
+(101, 'Laptop', 'Electronics', 'North', '2025-01-10', 1200.00),
+(102, 'Mouse', 'Electronics', 'North', '2025-01-11', 25.00),
+(103, 'Desk Chair', 'Furniture', 'South', '2025-01-12', 150.00),
+(101, 'Laptop', 'Electronics', 'South', '2025-01-15', 1200.00),
+(104, 'Keyboard', 'Electronics', 'North', '2025-01-18', 75.00),
+(105, 'Coffee Table', 'Furniture', 'North', '2025-01-20', 200.00),
+(101, 'Laptop', 'Electronics', 'West', '2025-01-22', 1200.00),
+(103, 'Desk Chair', 'Furniture', 'West', '2025-01-25', 150.00);
 
-📌 SUBQUERY – A query inside another query.
-🔹 Can be used in SELECT, WHERE, or FROM.
-🔹 Helps break complex queries into manageable parts.
+SELECT
+    COALESCE(region, 'All Regions') AS Region,
+    COALESCE(category, 'All Categories') AS Category,
+    SUM(sale_amount) AS TotalSales
+FROM
+    Sales
+WHERE
+    category IN (
+        SELECT DISTINCT category
+        FROM Sales
+        WHERE region = 'North'
+    )
+GROUP BY
+    ROLLUP(region, category)
+ORDER BY
+    Region, Category;
 
-✅ Example:
-
-SELECT name, salary
-FROM employees
-WHERE salary > (SELECT AVG(salary) FROM employees);
-
-
-👉 Finds employees earning more than the average salary.
-
-📌 GROUP BY – Groups rows that have the same values into summary rows.
-🔹 Often used with aggregate functions (COUNT, SUM, AVG, etc.).
-
-✅ Example:
-
-SELECT department, AVG(salary) AS avg_salary
-FROM employees
-GROUP BY department;
-
-
-👉 Returns average salary per department.
-
-📌 ROLLUP – Extension of GROUP BY that adds subtotals and grand totals.
-🔹 Useful for hierarchical summaries.
-
-✅ Example:
-
-SELECT department, SUM(salary) AS total_salary
-FROM employees
-GROUP BY ROLLUP(department);
-
-
-👉 Returns total salary per department + overall total.
-
-🔥 Why These Concepts Are Essential
-✅ Subqueries – Simplify complex filtering & comparisons.
-✅ GROUP BY – Helps analyze aggregated data.
-✅ ROLLUP – Provides reports with subtotals and grand totals in one query.
-
-📌 I’ve uploaded today’s SQL practice on GitHub! Check it out here:
-🔗 [GitHub Link]
-
-💪 Excited for Day 74, where I’ll explore HAVING clause & Advanced Aggregations!
-
-#Day73 #SQL #Subqueries #GroupBy #Rollup #DatabaseManagement #BackendDevelopment #CodeEveryday
+SELECT * FROM Sales;
